@@ -46,6 +46,9 @@ class MigrationError(ValueError):
 
 def _validation_only(schema: Any) -> None:
     """Reject implicit transformations, including those on index schemas."""
+    # Pandera 0.36 compiles ParsedColumn.parser outside the parsers list.
+    if isinstance(schema, getattr(pa, "ParsedColumn", ())):
+        raise ValueError("Schemas must only validate: ParsedColumn is set")
     for name in (
         "coerce",
         "parsers",

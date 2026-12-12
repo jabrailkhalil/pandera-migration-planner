@@ -295,6 +295,30 @@ def test_mutating_column_schemas_rejected(kwargs: dict) -> None:
         MigrationPlan(schema("int64", **kwargs), schema("int64"))
 
 
+@pytest.mark.skipif(not hasattr(pa, "ParsedColumn"), reason="Pandera < 0.36")
+@pytest.mark.parametrize("side", ["source", "target"])
+@pytest.mark.parametrize("operation", ["construct", "dry_run", "apply"])
+def test_parsed_column_never_runs(side: str, operation: str) -> None:
+    calls = []
+
+    def double(units: pd.Series) -> pd.Series:
+        calls.append(True)
+        return units * 2
+
+    source, target = schema("int64"), schema("int64")
+    migration = MigrationPlan(source, target)
+    changed = source if side == "source" else target
+    changed.columns["doubled"] = pa.ParsedColumn(
+        "int64", source="x", parser=double, name="doubled"
+    )
+    with pytest.raises(ValueError, match="only validate: ParsedColumn"):
+        if operation == "construct":
+            MigrationPlan(source, target)
+        else:
+            getattr(migration, operation)(pd.DataFrame({"x": [2, 4]}))
+    assert not calls
+
+
 def test_index_coercion_rejected() -> None:
     with pytest.raises(ValueError, match="only validate"):
         MigrationPlan(

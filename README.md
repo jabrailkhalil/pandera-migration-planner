@@ -72,6 +72,10 @@ by float-to-float casts; signed zero has numeric equality with zero.
 
 I require validation-only schemas. Coercion, parsers, defaults, row dropping,
 column insertion and `strict="filter"` are rejected, including index coercion.
+I also reject Pandera 0.36's `pa.ParsedColumn` in either schema before its
+parser runs. A parser could otherwise create a required column on the copy
+used for validation and leave it missing from the result of `apply`.
+
 The planner enables both schema and data validation within its validation calls.
 Custom checks must be pure; pandas deep copies do not recursively clone Python
 objects stored in object columns. I do not sandbox user-supplied checks.

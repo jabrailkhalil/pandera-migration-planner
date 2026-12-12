@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{name = "jabrailkhalil"}]
-dependencies = ["pandera[pandas]>=0.24,<0.36"]
+dependencies = ["pandera[pandas]>=0.24,<0.37"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.12", "mypy>=1.19", "build>=1.2"]
